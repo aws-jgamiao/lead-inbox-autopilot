@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { LeadInput } from '../ai/index.ts';
 import { SAMPLE_MESSAGES } from '../data/sampleLeads.ts';
-import { btn } from './format.ts';
+import { Icon } from './Icon.tsx';
 
 interface Props {
   busy: boolean;
@@ -9,8 +9,12 @@ interface Props {
   onSubmit: (lead: LeadInput) => Promise<boolean>;
 }
 
-const field =
-  'min-h-11 w-full rounded-[10px] border-[1.5px] border-neutral-200 bg-white px-3 py-2.5 text-base dark:border-neutral-800 dark:bg-neutral-900';
+const SAMPLE_DOT: Record<string, string> = {
+  Urgent: 'bg-red-500',
+  Sales: 'bg-emerald-500',
+  Support: 'bg-sky-500',
+  Spam: 'bg-neutral-400',
+};
 
 export function ContactForm({ busy, error, onSubmit }: Props) {
   const [form, setForm] = useState<LeadInput>({ name: '', email: '', message: '' });
@@ -22,68 +26,67 @@ export function ContactForm({ busy, error, onSubmit }: Props) {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="grid content-start gap-3.5 p-[clamp(20px,3vw,40px)] pl-[max(5vw,16px)]"
-    >
-      <h2 className="text-2xl">Website contact form</h2>
+    <form id="try" onSubmit={submit} noValidate className="grid content-start gap-4 p-5 sm:p-7">
+      <div>
+        <p className="eyebrow">Step 1 · Send a lead</p>
+        <h2 className="mt-1 text-2xl">Website contact form</h2>
+      </div>
 
       <div>
-        <p className="mb-1.5 text-[13px] text-neutral-600 dark:text-neutral-400">
-          Try a sample message, or write your own
-        </p>
-        <div className="flex flex-wrap gap-2">
+        <p className="muted mb-2 text-sm">Pick a sample message, or write your own</p>
+        <div className="grid grid-cols-2 gap-2">
           {SAMPLE_MESSAGES.map((s) => (
             <button
               key={s.kind}
               type="button"
               disabled={busy}
               onClick={() => setForm({ name: s.name, email: s.email, message: s.message })}
-              className={`${btn} border-neutral-200 text-sm font-medium hover:border-neutral-950 dark:border-neutral-800 dark:hover:border-neutral-100`}
+              className="btn-ghost justify-start gap-1.5 font-medium"
             >
-              {s.kind} example
+              <span className={`size-2 rounded-full ${SAMPLE_DOT[s.kind]}`} />
+              {s.kind}
+              <span className="hidden sm:inline">example</span>
             </button>
           ))}
         </div>
       </div>
 
-      <label htmlFor="name" className="grid gap-1.5 text-sm font-semibold">
-        Name
-        <input id="name" className={field} value={form.name} onChange={(e) => set('name')(e.target.value)} />
-      </label>
-      <label htmlFor="email" className="grid gap-1.5 text-sm font-semibold">
-        Email
-        <input
-          id="email"
-          type="email"
-          className={field}
-          value={form.email}
-          onChange={(e) => set('email')(e.target.value)}
-        />
-      </label>
-      <label htmlFor="message" className="grid gap-1.5 text-sm font-semibold">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label htmlFor="name" className="grid gap-1.5 text-sm font-medium">
+          Name
+          <input id="name" className="field" placeholder="Maria Santos" value={form.name} onChange={(e) => set('name')(e.target.value)} />
+        </label>
+        <label htmlFor="email" className="grid gap-1.5 text-sm font-medium">
+          Email
+          <input
+            id="email"
+            type="email"
+            className="field"
+            placeholder="maria@example.com"
+            value={form.email}
+            onChange={(e) => set('email')(e.target.value)}
+          />
+        </label>
+      </div>
+      <label htmlFor="message" className="grid gap-1.5 text-sm font-medium">
         Message
         <textarea
           id="message"
-          className={`${field} min-h-28 resize-y`}
+          className="field min-h-32 resize-y"
+          placeholder="Hi! I'd like a quote for…"
           value={form.message}
           onChange={(e) => set('message')(e.target.value)}
         />
       </label>
 
       {error && (
-        <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">
+        <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700 dark:bg-red-500/15 dark:text-red-300">
           {error}
         </p>
       )}
 
-      <button
-        id="send"
-        type="submit"
-        disabled={busy}
-        className={`${btn} w-full border-neutral-950 bg-neutral-950 text-[17px] text-white dark:border-white dark:bg-white dark:text-neutral-950`}
-      >
+      <button id="send" type="submit" disabled={busy} className="btn-primary w-full text-base">
+        <Icon name="send" className="size-4" />
         {busy ? 'Running automations…' : 'Send message'}
       </button>
     </form>

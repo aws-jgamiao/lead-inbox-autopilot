@@ -2,10 +2,16 @@
 
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --color-mint: #b8f5d0;
-  --color-mint-deep: #2bb673;
-  --color-field-night: #0f2419;
+  --color-mint-soft: #e6fbef;
+  --color-brand: #16a34a;
+  --color-brand-dark: #0f7a37;
+  --color-page: #f5f6f3;
+  --color-page-dark: #0b0d0c;
+  --color-card-dark: #141715;
+  --color-line: #e5e7e3;
+  --color-line-dark: #262a27;
 }
 
 @layer base {
@@ -13,17 +19,42 @@
     color-scheme: light dark;
   }
   body {
-    @apply bg-white text-neutral-950 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+    @apply bg-page text-neutral-900 antialiased dark:bg-page-dark dark:text-neutral-100;
     overflow-x: clip;
   }
   h1, h2, h3 {
-    @apply font-display font-bold;
-    line-height: 1.05;
+    @apply font-display font-bold tracking-tight;
+    line-height: 1.1;
   }
   :focus-visible {
-    outline: 3px solid var(--color-mint-deep);
+    outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+@utility card {
+  @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,24,20,0.04),0_8px_24px_-12px_rgba(16,24,20,0.12)] dark:border-line-dark dark:bg-card-dark dark:shadow-none;
+}
+@utility muted {
+  @apply text-neutral-500 dark:text-neutral-400;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:cursor-default disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-white hover:border-neutral-400 dark:border-line-dark dark:bg-card-dark dark:hover:border-neutral-500;
+}
+@utility field {
+  @apply min-h-11 w-full rounded-xl border border-line bg-page px-3.5 py-2.5 text-base transition placeholder:text-neutral-400 focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15 dark:border-line-dark dark:bg-page-dark dark:focus:bg-page-dark;
+}
+@utility eyebrow {
+  @apply text-sm font-semibold text-brand dark:text-mint;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,6 +12,7 @@ import { Inbox } from './components/Inbox.tsx';
 import { Outputs } from './components/Outputs.tsx';
 import { RunPanel } from './components/RunPanel.tsx';
 import { REPO_URL } from './components/format.ts';
+import { Icon } from './components/Icon.tsx';
 
 // How long each step pauses so people can watch it happen.
 const STEP_PAUSE: Record<StepId, number> = { receive: 350, save: 600, label: 1100, draft: 700, notify: 500 };
@@ -91,28 +92,37 @@ export default function App() {
   }
 
   return (
-    <main>
-      <header className="px-[max(5vw,16px)] pt-[clamp(28px,4vw,56px)] pb-5">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div>
-            <h1 className="text-[clamp(32px,5vw,52px)]">Lead Inbox Autopilot</h1>
-            <p className="mt-2 max-w-[62ch] text-neutral-600 dark:text-neutral-400">
-              A contact-form message comes in. Five automations save it, label it, draft a reply, ping the team and roll
-              it into a daily summary, with nobody touching it.
-            </p>
-          </div>
-          <div className="text-[13px] text-neutral-600 dark:text-neutral-400">
-            Demo with sample leads · AI off, rules on ·{' '}
-            <a className="underline" href={REPO_URL}>
-              Code
-            </a>
-          </div>
-        </div>
+    <main className="pb-4">
+      <nav className="container-page flex items-center justify-between py-5">
+        <a href="#top" className="flex items-center gap-2.5 font-display text-[17px] font-bold">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8" />
+          Lead Inbox Autopilot
+        </a>
+        <a href={REPO_URL} className="btn-ghost">
+          <Icon name="code" className="size-4" />
+          <span className="hidden sm:inline">View code</span>
+        </a>
+      </nav>
+
+      <header id="top" className="container-page pt-6 pb-10 sm:pt-10">
+        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium dark:border-line-dark dark:bg-card-dark">
+          <span className="size-1.5 rounded-full bg-brand" />
+          Portfolio demo · sample data · AI off, keyword rules on
+        </span>
+        <h1 className="mt-5 max-w-3xl text-[clamp(36px,6vw,60px)]">
+          Every lead saved, labelled and answered <span className="text-brand">automatically</span>
+        </h1>
+        <p className="muted mt-4 max-w-2xl text-lg">
+          Send a contact-form message and watch five automations handle it: save it, label it, draft a reply, notify
+          the team, then roll it into a daily summary.
+        </p>
       </header>
 
-      <section className="grid border-y-[1.5px] border-neutral-950 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] dark:border-neutral-100">
-        <ContactForm busy={busy} error={error} onSubmit={handleSubmit} />
-        <RunPanel events={events} lead={current} totalMs={totalMs} />
+      <section className="container-page">
+        <div className="card grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <ContactForm busy={busy} error={error} onSubmit={handleSubmit} />
+          <RunPanel events={events} lead={current} totalMs={totalMs} />
+        </div>
       </section>
 
       <Outputs lead={current?.triage ? current : null} message={message} />

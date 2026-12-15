@@ -1,6 +1,7 @@
 import { LABELS } from '../ai/index.ts';
 import type { Lead } from '../automation/types.ts';
-import { btn, formatTime } from './format.ts';
+import { formatTime, LABEL_DOT } from './format.ts';
+import { Icon } from './Icon.tsx';
 import { LabelChip } from './ui.tsx';
 
 interface Props {
@@ -10,94 +11,85 @@ interface Props {
   busy: boolean;
 }
 
+const COLS = 'md:grid-cols-[84px_190px_96px_minmax(0,1fr)]';
+
 export function Inbox({ leads, highlightId, onReset, busy }: Props) {
   const rows = [...leads].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const count = (label: string) => leads.filter((l) => l.triage?.label === label).length;
-  const max = Math.max(1, ...LABELS.map(count));
+  const total = Math.max(1, leads.length);
 
   return (
-    <section className="border-t-[1.5px] border-neutral-950 px-[max(5vw,16px)] py-[clamp(28px,4vw,56px)] dark:border-neutral-100">
-      <div className="mx-auto grid max-w-[1240px] gap-8 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-        <div className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xl">
-              Lead inbox{' '}
-              <span className="font-sans text-[13px] font-normal text-neutral-600 dark:text-neutral-400">
-                saved in the database
-              </span>
-            </h3>
-            <button
-              type="button"
-              onClick={onReset}
-              disabled={busy}
-              className={`${btn} border-neutral-200 text-sm font-medium dark:border-neutral-800`}
+    <section className="container-page mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="card min-w-0 overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6 dark:border-line-dark">
+          <div>
+            <h3 className="text-lg">Lead inbox</h3>
+            <p className="muted text-sm">Every lead, saved and labelled</p>
+          </div>
+          <button type="button" onClick={onReset} disabled={busy} className="btn-ghost">
+            <Icon name="reset" className="size-4" />
+            Reset demo
+          </button>
+        </div>
+
+        <div className={`hidden gap-4 border-b border-line bg-page/60 px-6 py-2.5 text-xs font-semibold text-neutral-500 md:grid dark:border-line-dark dark:bg-transparent ${COLS}`}>
+          <span>Received</span>
+          <span>From</span>
+          <span>Label</span>
+          <span>Message</span>
+        </div>
+        <ul id="inbox-rows">
+          {rows.map((l) => (
+            <li
+              key={l.id}
+              className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 border-b border-line px-5 py-3.5 last:border-b-0 sm:px-6 md:items-start dark:border-line-dark ${COLS} ${
+                l.id === highlightId ? 'bg-mint-soft dark:bg-[#0f241a]' : ''
+              }`}
             >
-              Reset demo
-            </button>
-          </div>
+              <span className="muted col-start-2 row-start-1 text-sm md:col-auto md:row-auto md:pt-0.5">{formatTime(l.receivedAt)}</span>
+              <span className="col-start-1 row-start-1 min-w-0 md:col-auto md:row-auto">
+                <b className="block text-[15px]">{l.name}</b>
+                <span className="muted block truncate text-xs">{l.email}</span>
+              </span>
+              <span className="col-span-2 md:col-auto md:pt-0.5">{l.triage && <LabelChip label={l.triage.label} />}</span>
+              <span className="col-span-2 text-sm text-neutral-600 md:col-auto dark:text-neutral-400">{l.message}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="muted border-t border-line px-5 py-3 text-xs sm:px-6 dark:border-line-dark">
+          The first four leads are samples. Your messages stay in this browser only.
+        </p>
+      </div>
 
-          <table className="w-full border-collapse text-[15px]">
-            <thead className="hidden sm:table-header-group">
-              <tr className="text-left text-[13px] text-neutral-600 dark:text-neutral-400">
-                {['Received', 'From', 'Label', 'Message'].map((h) => (
-                  <th key={h} className="border-b-[1.5px] border-neutral-950 py-2 pr-3 font-semibold dark:border-neutral-100">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody id="inbox-rows">
-              {rows.map((l) => (
-                <tr
-                  key={l.id}
-                  className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-neutral-200 py-3 sm:table-row sm:py-0 dark:border-neutral-800 ${
-                    l.id === highlightId ? 'bg-emerald-50 dark:bg-field-night' : ''
-                  }`}
-                >
-                  <td className="whitespace-nowrap align-top sm:py-2.5 sm:pr-3">{formatTime(l.receivedAt)}</td>
-                  <td className="align-top sm:py-2.5 sm:pr-3">
-                    <b>{l.name}</b>
-                    <br />
-                    <span className="text-[13px] text-neutral-600 [overflow-wrap:break-word] dark:text-neutral-400">{l.email}</span>
-                  </td>
-                  <td className="align-top sm:py-2.5 sm:pr-3">{l.triage && <LabelChip label={l.triage.label} />}</td>
-                  <td className="align-top text-neutral-600 [overflow-wrap:anywhere] sm:py-2.5 sm:pr-3 dark:text-neutral-400">
-                    {l.message}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-3 text-[13px] text-neutral-600 dark:text-neutral-400">
-            The first four leads are samples. Your messages are kept in this browser only.
-          </p>
-        </div>
-
-        <div>
-          <h3 className="mb-3 text-xl">Today so far</h3>
-          <div id="lead-total" className="font-display text-[52px] font-bold leading-none">
+      <div className="card self-start p-5 sm:p-6">
+        <h3 className="text-lg">Today so far</h3>
+        <div className="mt-3 flex items-baseline gap-2">
+          <span id="lead-total" className="font-display text-5xl font-bold">
             {leads.length}
-          </div>
-          <p className="mb-4 text-[13px] text-neutral-600 dark:text-neutral-400">leads handled automatically</p>
-          <div className="grid gap-3">
-            {LABELS.map((label) => (
-              <div key={label}>
-                <div className="flex justify-between font-semibold capitalize">
-                  <span>{label}</span>
-                  <span>{count(label)}</span>
-                </div>
-                <div className="mt-1 h-3 overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800">
-                  <div
-                    className={`h-full transition-[width] duration-500 ${
-                      label === 'sales' ? 'bg-mint-deep' : 'bg-neutral-950 dark:bg-neutral-100'
-                    }`}
-                    style={{ width: `${(count(label) / max) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+          </span>
+          <span className="muted text-sm">leads handled automatically</span>
         </div>
+
+        <div className="mt-5 flex h-3 gap-0.5 overflow-hidden rounded-full bg-page dark:bg-page-dark">
+          {LABELS.map((label) => (
+            <div
+              key={label}
+              className={`h-full transition-[width] duration-500 ${LABEL_DOT[label]}`}
+              style={{ width: `${(count(label) / total) * 100}%` }}
+            />
+          ))}
+        </div>
+
+        <ul className="mt-5 grid gap-3">
+          {LABELS.map((label) => (
+            <li key={label} className="flex items-center gap-3">
+              <span className={`size-2.5 rounded-full ${LABEL_DOT[label]}`} />
+              <span className="flex-1 font-medium capitalize">{label}</span>
+              <span className="muted text-sm">{Math.round((count(label) / total) * 100)}%</span>
+              <span className="w-6 text-right font-semibold">{count(label)}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
